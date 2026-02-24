@@ -89,20 +89,53 @@ export default function ImportExcelPreview({ onSuccess }) {
 
       handleReset();
 
+      let icon = "success";
+      let title = "Importación completada";
+      let messageHtml = "";
+
+      // Caso 1: Nada se importó (todos duplicados)
+      if (inserted.length === 0 && skipped.length > 0) {
+        icon = "warning";
+        title = "No se importaron registros";
+        messageHtml = `
+    <p style="font-size:14px;color:#374151;">
+      Todos los registros ya existían en el sistema.
+    </p>
+  `;
+      }
+
+      // Caso 2: Algunos sí, otros no
+      else if (inserted.length > 0 && skipped.length > 0) {
+        icon = "warning";
+        title = "Importación parcial";
+        messageHtml = `
+    <p style="font-size:14px;color:#374151;">
+      <strong style="color:#16a34a;font-size:1.1em;">${inserted.length}</strong>
+      empleado${inserted.length !== 1 ? "s" : ""} importado${inserted.length !== 1 ? "s" : ""}.
+    </p>
+  `;
+      }
+
+      // Caso 3: Todo perfecto
+      else if (inserted.length > 0 && skipped.length === 0) {
+        messageHtml = `
+    <p style="font-size:14px;color:#374151;">
+      <strong style="color:#16a34a;font-size:1.1em;">${inserted.length}</strong>
+      empleado${inserted.length !== 1 ? "s" : ""} importado${inserted.length !== 1 ? "s" : ""} correctamente.
+    </p>
+  `;
+      }
+
       await Swal.fire({
-        icon: "success",
-        title: "Importación completada",
+        icon,
+        title,
         html: `
-          <p style="font-size:14px;color:#374151;">
-            <strong style="color:#16a34a;font-size:1.1em;">${inserted.length}</strong>
-            empleado${inserted.length !== 1 ? "s" : ""} importado${inserted.length !== 1 ? "s" : ""} correctamente.
-          </p>
-          ${skippedHtml}
-        `,
+    ${messageHtml}
+    ${skippedHtml}
+  `,
         confirmButtonColor: "#4f46e5",
         confirmButtonText: "Aceptar",
       });
-
       // Llamar al callback para cerrar modal y refrescar tabla
       if (onSuccess) onSuccess();
     } catch (error) {
