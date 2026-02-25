@@ -43,7 +43,8 @@ export function useEmployees() {
       const filtered = employees.filter(
         (employee) =>
           employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          employee.email.toLowerCase().includes(searchTerm.toLowerCase()),
+          employee.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          employee.skills.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredEmployees(filtered);
     }
